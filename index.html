@@ -252,6 +252,8 @@ table.t tr:hover td{background:rgba(242,216,156,.025)}
 .ph::after{content:"";position:absolute;left:50%;top:46%;width:64%;height:70%;border-radius:46% 46% 0 0;transform:translateX(-50%);background:color-mix(in srgb,var(--fc,#f2d89c) 16%,#0e101c);opacity:.55}
 .ph .ini{position:relative;z-index:1;margin-top:auto;margin-bottom:14%;font-size:15px;letter-spacing:.2em;color:rgba(248,239,220,.55);font-family:var(--cap)}
 .slot{position:absolute;inset:0}
+.ph.loaded{display:none}
+.slot img.fb{object-fit:cover;object-position:center 4%;transform:scale(2.5);transform-origin:50% 3%;background:radial-gradient(ellipse 70% 60% at 50% 40%,color-mix(in srgb,var(--fc,#f2d89c) 18%,transparent),transparent 70%),linear-gradient(180deg,#191c33,#0e101c)}
 .slot img{width:100%;height:100%;object-fit:cover;object-position:center top;position:relative;z-index:1}
 
 /* ---------- characters ---------- */
@@ -354,7 +356,7 @@ table.t tr:hover td{background:rgba(242,216,156,.025)}
 /* ---------- archive ---------- */
 .archive{border:1px solid rgba(214,120,120,.35);background:linear-gradient(180deg,rgba(58,21,32,.18),transparent);padding:34px 30px}
 @media (max-width:600px){.archive{padding:24px 16px}}
-.throne{position:relative;aspect-ratio:3/2;max-width:760px;margin:0 auto 26px;overflow:hidden;border:1px solid rgba(214,120,120,.35);background:#120c12}
+.throne{position:relative;aspect-ratio:832/1216;max-width:min(480px,100%);margin:0 auto 26px;overflow:hidden;border:1px solid rgba(214,120,120,.35);background:#120c12}
 .throne img{width:100%;height:100%;object-fit:cover;filter:blur(18px) brightness(.5);transition:filter 1.2s}
 .throne .ni{display:none;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;color:#c99993;font-size:16px;line-height:1.7}
 .throne .ni small{font-size:13px;opacity:.7}
@@ -857,7 +859,7 @@ footer .fine{margin-top:26px;font-size:12.5px;color:var(--dim)}
 <script>
 (function(){
 'use strict';
-var IMG = {dir:'images/characters/', ext:'.png'};
+var IMG = {dir:'images/characters/', ext:'.webp'};
 var D = JSON.parse(document.getElementById('data').textContent);
 var NPC = D.npcs, byId = {};
 NPC.forEach(function(n){ byId[n.id]=n; });
@@ -927,9 +929,12 @@ if('IntersectionObserver' in window){
 var FAM={'수호':'--c-guard','검투':'--c-blade','사격':'--c-shot','술식':'--c-arcane','치유':'--c-heal','탐색':'--c-scout','계약':'--c-pact'};
 function fam(n){ var m=(n.cls||'').match(/^(수호|검투|사격|술식|치유|탐색|계약)/); return m?m[1]:''; }
 function famColor(n){ var f=fam(n); return f?'var('+FAM[f]+')':'#f2d89c'; }
+window.imgOk=function(im){ var ph=im.parentNode&&im.parentNode.previousSibling; if(ph&&ph.classList) ph.classList.add('loaded'); }
+window.imgFail=function(im){ var fb=im.getAttribute('data-fb'); if(fb){ im.removeAttribute('data-fb'); im.classList.add('fb'); im.src=fb; } else im.remove(); }
 function slot(n, kind){
   var src=IMG.dir+n.id+'-'+kind+IMG.ext;
-  return '<div class="ph" style="--fc:'+famColor(n)+'"><span class="ini">IMAGE SOON</span></div><div class="slot"><img loading="lazy" alt="'+esc(n.name)+'" src="'+src+'" onerror="this.remove()"></div>';
+  var fb = kind==='profile' ? ' data-fb="'+IMG.dir+n.id+'-full'+IMG.ext+'"' : '';
+  return '<div class="ph" style="--fc:'+famColor(n)+'"><span class="ini">'+(n.deceased?'':'IMAGE SOON')+'</span></div><div class="slot"><img loading="lazy" alt="'+esc(n.name)+'" src="'+src+'"'+fb+' onload="imgOk(this)" onerror="imgFail(this)"></div>';
 }
 
 /* ---------- gauge ---------- */
